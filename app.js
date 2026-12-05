@@ -3,6 +3,7 @@ const app = express();
 const cors = require("cors");
 
 const userRouter = require("./routes/userRouter");
+const imageRouter = require("./routes/imageRouter");
 
 app.use(
   cors({
@@ -21,6 +22,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use("/api/user", userRouter);
+app.use("/api/image", imageRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, (err) => {
