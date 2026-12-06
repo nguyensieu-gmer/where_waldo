@@ -1,5 +1,5 @@
-const express = require("express");
-const imageRouter = express();
+const { Router } = require("express");
+const imageRouter = Router();
 const imageController = require("../controllers/imageController");
 
 imageRouter.get("/", imageController.getAllImage);
