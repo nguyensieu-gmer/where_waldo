@@ -18,7 +18,7 @@ afterAll(async () => {
 });
 
 test("GET / should return all users", async () => {
-  // create date
+  // Arange create date
   await prisma.user.createMany({
     data: [{ name: "Alice" }, { name: "Bob" }],
   });
@@ -26,7 +26,7 @@ test("GET / should return all users", async () => {
   // Act: send a request
   const response = await request(app).get("/");
 
-  // assert the response
+  // Assert the response
   expect(response.status).toBe(200);
   expect(response.headers["content-type"]).toMatch(/json/);
 
