@@ -46,6 +46,15 @@ const postAddNewUser = [
   },
 ];
 
+const getAllUser = async (req, res) => {
+  const users = await prisma.user.findMany();
+  res.json({
+    success: true,
+    users,
+  });
+};
+
 module.exports = {
   postAddNewUser,
+  getAllUser,
 };
