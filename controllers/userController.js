@@ -1,11 +1,10 @@
 const { body, matchedData, validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
-const { prisma } = require("../lib/prisma");
+const prisma = require("../lib/prisma");
 
-const validate = body("name")
-  .trim()
-  .notEmpty()
-  .withMessage("Your name are empty");
+const validate = [
+  body("name").trim().notEmpty().withMessage("Your name are empty"),
+];
 
 const jwtExpire = "300d";
 
