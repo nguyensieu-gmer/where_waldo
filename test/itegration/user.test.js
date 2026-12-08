@@ -61,4 +61,20 @@ describe("testing post request", () => {
     );
     expect(decoded.name).toBe("Bao Anh");
   });
+
+  test("Test with empty user", async () => {
+    const response = await request(app).post("/").send({ name: "" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Bad request. Please check your name");
+    expect(response.body.errors.length).toBeGreaterThan(0);
+  });
+
+  test("Test with duplicate name", async () => {
+    await prisma.user.create({ data: { name: "Bopbop" } });
+    const response = await request(app).post("/").send({ name: "Bopbop" });
+
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe("This name have been used");
+  });
 });
