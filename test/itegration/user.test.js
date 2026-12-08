@@ -1,8 +1,8 @@
 const express = require("express");
 const app = express();
-const userRouter = require("../routes/userRouter");
+const userRouter = require("../../routes/userRouter");
 const request = require("supertest");
-const prisma = require("../lib/prisma");
+const prisma = require("../../lib/prisma");
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
