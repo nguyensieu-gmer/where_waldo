@@ -33,8 +33,6 @@ test("GET / should return all users", async () => {
   expect(response.body.success).toBe(true);
   expect(response.body.users).toHaveLength(2);
 
-  console.log(response.body.users);
-
   expect(response.body.users).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ name: "Alice" }),
