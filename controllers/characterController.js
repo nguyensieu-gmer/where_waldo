@@ -3,9 +3,6 @@ const fileUpload = require("../lib/fileUpload");
 const { body, matchedData, validationResult } = require("express-validator");
 const prisma = require("../lib/prisma");
 
-// you need to take id of image to attach to an character in the input later
-const imageId = 3;
-
 const validate = [
   body("name").trim().notEmpty().withMessage("Your name can not empty"),
   body("positionX")
@@ -22,6 +19,7 @@ const validate = [
     .isFloat({ min: 0, max: 100 })
     .withMessage("Position-Y must be a number between 0 and 100")
     .toFloat(),
+  body("imageId").trim(),
 ];
 
 const postAddCharacter = [
@@ -41,13 +39,13 @@ const postAddCharacter = [
         error: result.array(),
       });
     }
-    const { name, positionX, positionY } = matchedData(req);
-    req.characterInput = { name, positionX, positionY };
+    const { name, positionX, positionY, imageId } = matchedData(req);
+    req.characterInput = { name, positionX, positionY, imageId };
     return next();
   },
   async (req, res) => {
     let result = {};
-    const { name, positionX, positionY } = req.characterInput;
+    const { name, positionX, positionY, imageId } = req.characterInput;
     try {
       // upload iamge to cloudinary
       result = await fileUpload.uploadToCloundinary(req.file.path);
@@ -57,7 +55,7 @@ const postAddCharacter = [
           name: name,
           positionX: positionX,
           positionY: positionY,
-          imageId: imageId,
+          imageId: Number(imageId),
           public_id: result.public_id,
           resource_type: result.resource_type,
           url: result.secure_url,
