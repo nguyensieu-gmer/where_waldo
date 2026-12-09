@@ -105,4 +105,11 @@ describe("Testing post request to create new image", () => {
     const files = await fs.readdir("./public/files");
     expect(files.length).toBe(0);
   });
+
+  test("Testing post request without a image file", async () => {
+    const response = await request(app).post("/").field("name", "lala");
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Fail to load file");
+  });
 });
