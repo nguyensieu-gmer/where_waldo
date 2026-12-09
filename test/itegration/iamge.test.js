@@ -3,9 +3,8 @@ const app = express();
 const request = require("supertest");
 const prisma = require("../../lib/prisma");
 const imageRouter = require("../../routes/imageRouter");
-const path = require("node:path");
+const fs = require("fs/promises");
 const uploadFile = require("../../lib/fileUpload");
-const { buffer } = require("node:stream/consumers");
 
 jest.mock("../../lib/fileUpload", () => {
   const actual = jest.requireActual("../../lib/fileUpload");
@@ -82,6 +81,10 @@ describe("Testing post request to create new image", () => {
       });
     expect(response.status).toBe(200);
     expect(response.body.message).toBe("Upload image successful");
+
+    // check clean action
+    const files = await fs.readdir("./public/files");
+    expect(files.length).toBe(0);
   });
 
   test("Upload empty name", async () => {
@@ -97,5 +100,9 @@ describe("Testing post request to create new image", () => {
     expect(response.status).toBe(400);
     expect(response.body.message).toBe("Fail with name");
     expect(response.body.errors.length).toBeGreaterThan(0);
+
+    // check clean action
+    const files = await fs.readdir("./public/files");
+    expect(files.length).toBe(0);
   });
 });
