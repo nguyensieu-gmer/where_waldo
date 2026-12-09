@@ -4,6 +4,7 @@ const request = require("supertest");
 const characterRouter = require("../../routes/characterRouter");
 const prisma = require("../../lib/prisma");
 const fileUpload = require("../../lib/fileUpload");
+const fs = require("fs/promises");
 
 jest.mock("../../lib/fileUpload", () => {
   const actual = jest.requireActual("../../lib/fileUpload");
@@ -26,7 +27,7 @@ beforeEach(async () => {
   ]);
 });
 
-afterEach(async () => {
+afterAll(async () => {
   await prisma.$disconnect();
 });
 
@@ -65,5 +66,45 @@ describe("Testing get request", () => {
     expect(response.body.characters).toEqual(
       expect.arrayContaining([expect.objectContaining(char)]),
     );
+  });
+});
+
+describe("Testing post request", () => {
+  test("Testing successful post request", async () => {
+    // Arrange
+    fileUpload.uploadToCloundinary.mockResolvedValue({
+      public_id: "acb",
+      resource_type: "acb",
+      secure_url: "acb",
+    });
+    const imgBuffer = Buffer.from("fake img buffer");
+
+    const img = await prisma.image.create({
+      data: {
+        name: "lala",
+        height: 100,
+        width: 100,
+        url: "abc",
+        public_id: "abc",
+        resource_type: "abc",
+      },
+    });
+
+    // Act
+    const response = await request(app)
+      .post("/")
+      .field({ name: "lala", positionX: 1, positionY: 1, imageId: img.id })
+      .attach("image_file", imgBuffer, {
+        filename: "test.png",
+        contentType: "image/png",
+      });
+
+    // Assert
+    expect(fileUpload.uploadToCloundinary).toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(response.body.message).toBe("Adding character successful");
+
+    const files = await fs.readdir("./public/files");
+    expect(files.length).toBe(0);
   });
 });
