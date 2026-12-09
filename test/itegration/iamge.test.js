@@ -62,7 +62,7 @@ describe("Testing get iamge request", () => {
 });
 
 describe("Testing post request to create new image", () => {
-  test("Creating new image", async () => {
+  beforeEach(() => {
     uploadFile.uploadToCloundinary.mockResolvedValue({
       height: 10,
       width: 10,
@@ -70,6 +70,8 @@ describe("Testing post request to create new image", () => {
       resource_type: "abc",
       secure_url: "abc",
     });
+  });
+  test("Creating new image", async () => {
     const imageBuffer = Buffer.from("fake testing image");
     const response = await request(app)
       .post("/")
@@ -80,5 +82,20 @@ describe("Testing post request to create new image", () => {
       });
     expect(response.status).toBe(200);
     expect(response.body.message).toBe("Upload image successful");
+  });
+
+  test("Upload empty name", async () => {
+    const imageBuffer = Buffer.from("fake testing image");
+    const response = await request(app)
+      .post("/")
+      .field("name", "")
+      .attach("image_file", imageBuffer, {
+        filename: "test.png",
+        contentType: "image/png",
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Fail with name");
+    expect(response.body.errors.length).toBeGreaterThan(0);
   });
 });
