@@ -107,4 +107,105 @@ describe("Testing post request", () => {
     const files = await fs.readdir("./public/files");
     expect(files.length).toBe(0);
   });
+
+  test("Testing post request without image_file", async () => {
+    // Arrange
+    const img = await prisma.image.create({
+      data: {
+        name: "lala",
+        height: 100,
+        width: 100,
+        url: "abc",
+        public_id: "abc",
+        resource_type: "abc",
+      },
+    });
+
+    // Act
+    const response = await request(app)
+      .post("/")
+      .field({ name: "lala", positionX: 1, positionY: 1, imageId: img.id });
+
+    // Assert
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("You need to include an image");
+  });
+
+  test("Testing with bad request", async () => {
+    // Arrange
+    const imgBuffer = Buffer.from("fake img buffer");
+
+    const img = await prisma.image.create({
+      data: {
+        name: "lala",
+        height: 100,
+        width: 100,
+        url: "abc",
+        public_id: "abc",
+        resource_type: "abc",
+      },
+    });
+
+    // Act
+    const response = await request(app)
+      .post("/")
+      .field({
+        name: "",
+        positionX: 1000,
+        positionY: -1,
+        imageId: img.id,
+      })
+      .attach("image_file", imgBuffer, {
+        filename: "test.png",
+        contentType: "image/png",
+      });
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Fail for validating");
+    expect(response.body.errors.length).toBeGreaterThan(2);
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ msg: "Your name can not empty" }),
+        expect.objectContaining({
+          msg: "Position-X must be a number between 0 and 100",
+        }),
+        expect.objectContaining({
+          msg: "Position-Y must be a number between 0 and 100",
+        }),
+      ]),
+    );
+
+    const files = await fs.readdir("./public/files");
+    expect(files.length).toBe(0);
+  });
+
+  test("Testing with error at cloud", async () => {
+    // Arrange
+    fileUpload.uploadToCloundinary.mockRejectedValue();
+    const imgBuffer = Buffer.from("fake img buffer");
+
+    const img = await prisma.image.create({
+      data: {
+        name: "lala",
+        height: 100,
+        width: 100,
+        url: "abc",
+        public_id: "abc",
+        resource_type: "abc",
+      },
+    });
+
+    // Act
+    const response = await request(app)
+      .post("/")
+      .field({ name: "lala", positionX: 1, positionY: 1, imageId: img.id })
+      .attach("image_file", imgBuffer, {
+        filename: "test.png",
+        contentType: "image/png",
+      });
+
+    // Assert
+    expect(response.status).toBe(500);
+    expect(response.body.message).toBe("Fail to upload form");
+    expect(fileUpload.deleteFromCloundinary).toHaveBeenCalled();
+  });
 });
