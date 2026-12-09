@@ -36,7 +36,7 @@ const postAddCharacter = [
       await fileUpload.deleteLocalFile(req.file?.path);
       return res.status(400).json({
         message: "Fail for validating",
-        error: result.array(),
+        errors: result.array(),
       });
     }
     const { name, positionX, positionY, imageId } = matchedData(req);
